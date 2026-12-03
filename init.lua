@@ -744,6 +744,21 @@ do
     -- But for many setups, the LSP (`rust_analyzer`) will work just fine
     -- rust_analyzer = {},
 
+    -- 웹 (세부 설정은 lua/custom/plugins/lsp-web.lua)
+    html = {},
+    cssls = {},
+    tailwindcss = {},
+    vtsls = {},
+    vue_ls = {},
+    astro = {},
+    pyright ={},
+    ruff = {
+      -- 마우스오버 설명은 pyright가 하니 ruff는 끔 (ruff 공식 안내)
+      on_attach = function(client) client.server_capabilities.hoverProvider = false end,
+    },
+
+
+
     stylua = {}, -- Used to format Lua code
 
     -- Special Lua Config, as recommended by neovim help docs
@@ -827,7 +842,14 @@ do
       -- You can specify filetypes to autoformat on save here:
       local enabled_filetypes = {
         -- lua = true,
-        -- python = true,
+        python = true,
+
+        javascript = true,
+        javascriptreact = true,
+        typescript = true,
+        typescriptreact = true,
+        vue = true,
+        json = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
         return { timeout_ms = 500 }
@@ -846,6 +868,9 @@ do
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
+
+      -- import 정리(I001 경고) -> 코드 포맷 순서
+      python = { 'ruff_organize_imports', 'ruff_format' },
     },
   }
 
@@ -948,7 +973,9 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 
+    'javascript', 'typescript', 'tsx', 'vue', 'css', 'json', 'astro', 'python'
+  }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
@@ -1023,7 +1050,7 @@ do
   -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
   --
   -- For independent modules, uncomment the convenience loader:
-  -- require 'custom.plugins'
+  require 'custom.plugins'
   --
   -- `custom.plugins` automatically loads files from that directory, but their
   -- order is unspecified. If plugins depend on each other, keep them in the same
